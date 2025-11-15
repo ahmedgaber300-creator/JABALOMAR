@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Countdown</title>
+    <!-- Load Tailwind CSS for styling --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Use Inter font --><link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Apply Inter font as the default sans-serif font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple spinning loader for the initial load */
+        .loader {
+            border: 4px solid #f3f3f3; /* Light grey */
+            border-top: 4px solid #3b82f6; /* Blue */
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto; /* Center the loader */
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+    <!-- Tailwind dark mode configuration --><script>
+        tailwind.config = {
+            darkMode: 'media', // or 'class'
+        }
+    </script>
+</head>
+<body class="bg-blue-50 dark:bg-gray-800 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Main Card -->
+    <div class="bg-white dark:bg-gray-900 shadow-2xl rounded-2xl p-8 max-w-2xl w-full transform transition-all duration-500" id="countdown-card">
+        
+        <h1 class="text-3xl font-bold text-center text-blue-700 dark:text-blue-300 mb-2">
+            JABAL OMAR - MAKKAH
+        </h1>
+        
+        <h2 class="text-2xl font-semibold text-center text-gray-800 dark:text-gray-100 mb-4">
+            Project Completion Countdown
+        </h2>
+        
+        <p class="text-lg text-center text-gray-700 dark:text-gray-200 mb-8">
+            Planned Completion: <span class="font-semibold">May 16, 2026, at 05:00 PM</span>
+        </p>
+
+        <!-- Countdown Timer Display --><div id="timer" class="flex flex-wrap justify-center gap-4 text-center">
+            <!-- Days --><div class="bg-blue-100 dark:bg-gray-700 p-6 rounded-lg min-w-[100px] shadow-inner">
+                <div id="days" class="text-5xl font-bold text-gray-800 dark:text-white">...</div>
+                <div class="text-sm text-blue-700 dark:text-gray-300 uppercase tracking-widest mt-1">Days</div>
+            </div>
+            <!-- Hours --><div class="bg-blue-100 dark:bg-gray-700 p-6 rounded-lg min-w-[100px] shadow-inner">
+                <div id="hours" class="text-5xl font-bold text-gray-800 dark:text-white">...</div>
+                <div class="text-sm text-blue-700 dark:text-gray-300 uppercase tracking-widest mt-1">Hours</div>
+            </div>
+            <!-- Minutes --><div class="bg-blue-100 dark:bg-gray-700 p-6 rounded-lg min-w-[100px] shadow-inner">
+                <div id="minutes" class="text-5xl font-bold text-gray-800 dark:text-white">...</div>
+                <div class="text-sm text-blue-700 dark:text-gray-300 uppercase tracking-widest mt-1">Minutes</div>
+            </div>
+            <!-- Seconds --><div class="bg-blue-100 dark:bg-gray-700 p-6 rounded-lg min-w-[100px] shadow-inner">
+                <div id="seconds" class="text-5xl font-bold text-gray-800 dark:text-white">...</div>
+                <div class="text-sm text-blue-700 dark:text-gray-300 uppercase tracking-widest mt-1">Seconds</div>
+            </div>
+        </div>
+
+        <!-- Completion Message (hidden by default) --><div id="completion-message" class="hidden text-center mt-8">
+            <h2 class="text-4xl font-bold text-green-600 dark:text-green-400">
+                Project Completed!
+            </h2>
+            <p class="text-lg text-gray-600 dark:text-gray-300 mt-2">
+                Congratulations on a successful project delivery.
+            </p>
+        </div>
+
+        <!-- === Actual Progress Display START === -->
+        <div class="border-t border-gray-200 dark:border-gray-700 mt-8 pt-6 text-center">
+            <h3 class="text-2xl font-semibold text-gray-800 dark:text-gray-100">
+                Actual Progress
+            </h3>
+            <p class="text-4xl font-bold text-blue-700 dark:text-blue-300 mt-2">
+                38.46%
+            </p>
+        </div>
+        <!-- === Actual Progress Display END === -->
+
+    </div>
+
+    <script>
+        // --- Configuration ---
+        const targetDateString = "2026-05-16T17:00:00";
+        const targetDate = new Date(targetDateString).getTime();
+
+        // --- Get HTML Elements ---
+        const daysEl = document.getElementById('days');
+        const hoursEl = document.getElementById('hours');
+        const minutesEl = document.getElementById('minutes');
+        const secondsEl = document.getElementById('seconds');
+        const timerEl = document.getElementById('timer');
+        const messageEl = document.getElementById('completion-message');
+        const cardEl = document.getElementById('countdown-card');
+        
+        let remainingDays = 0; // Will be updated by countdown
+
+        // --- Helper Function ---
+        function formatTime(time) {
+            return time < 10 ? `0${time}` : time;
+        }
+
+        // --- Countdown Function ---
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance < 0) {
+                clearInterval(interval); 
+                timerEl.classList.add('hidden'); 
+                messageEl.classList.remove('hidden'); 
+                cardEl.classList.add('border-4', 'border-green-500'); 
+                return;
+            }
+
+            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+            remainingDays = days; // Update global remaining days
+
+            daysEl.innerHTML = formatTime(days);
+            hoursEl.innerHTML = formatTime(hours);
+            minutesEl.innerHTML = formatTime(minutes);
+            secondsEl.innerHTML = formatTime(seconds);
+        }
+
+        // --- Start the Timer ---
+        updateCountdown();
+        const interval = setInterval(updateCountdown, 1000);
+
+    </script>
+
+</body>
+</html>
